@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام بصمة الحضور الإلكتروني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --ink-soft:#2E3A4C;
+    --gold:#D4A24C;
+    --gold-soft:#e8c98a;
+    --paper:#F7F5F0;
+    --slate:#5C6773;
+    --ok:#3F7A5C;
+    --late:#C08A2E;
+    --closed:#B5473A;
+    --ring-track:#ECE7DA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(212,162,76,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(63,122,92,0.08), transparent 45%),
+      var(--paper);
+    font-family:'Tajawal', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .app{width:100%;max-width:560px;}
+
+  header.top{text-align:center;margin-bottom:22px;}
+  .eyebrow{
+    font-size:12.5px;letter-spacing:3px;color:var(--slate);
+    font-weight:700;text-transform:uppercase;
+  }
+  h1{
+    font-family:'Cairo',sans-serif;font-weight:800;
+    font-size:26px;margin:6px 0 2px;color:var(--ink);
+  }
+  .sub{color:var(--slate);font-size:14.5px;}
+
+  .tabs{
+    display:flex;gap:8px;background:#fff;padding:5px;
+    border-radius:14px;margin-bottom:18px;
+    box-shadow:0 1px 2px rgba(27,36,48,0.06);
+  }
+  .tab{
+    flex:1;text-align:center;padding:11px 8px;border-radius:10px;
+    font-weight:700;font-size:14.5px;color:var(--slate);cursor:pointer;
+    transition:all .2s ease;user-select:none;
+  }
+  .tab.active{background:var(--ink);color:#fff;}
+
+  .card{
+    background:#fff;border-radius:20px;padding:26px 22px;
+    box-shadow:0 6px 24px rgba(27,36,48,0.07);
+    margin-bottom:16px;
+  }
+
+  .status-bar{
+    text-align:center;padding:14px 10px;border-radius:14px;
+    font-weight:700;font-size:15px;margin-bottom:4px;
+    background:var(--ring-track);color:var(--ink-soft);
+  }
+  .status-bar.st-open{background:rgba(63,122,92,0.12);color:var(--ok);}
+  .status-bar.st-late{background:rgba(192,138,46,0.14);color:var(--late);}
+  .status-bar.st-closed{background:rgba(181,71,58,0.12);color:var(--closed);}
+
+  .window-note{
+    text-align:center;color:var(--slate);font-size:13px;margin:10px 0 4px;
+  }
+
+  .test-toggle{
+    text-align:center;color:var(--slate);font-size:13px;font-weight:700;
+    margin:14px 0 4px;cursor:pointer;text-decoration:underline dotted;
+    text-underline-offset:3px;
+  }
+  .test-toggle.active{color:var(--ok);}
+  form{margin-top:20px;}
+  label{
+    display:block;font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input{
+    width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #E4E0D5;
+    font-family:'Tajawal',sans-serif;font-size:15px;margin-bottom:14px;
+    background:#FCFBF8;transition:border-color .2s;
+  }
+  input:focus{outline:none;border-color:var(--gold);}
+
+  button.primary{
+    width:100%;padding:15px;border:none;border-radius:12px;
+    background:var(--ink);color:#fff;font-weight:700;font-size:16px;
+    font-family:'Tajawal',sans-serif;cursor:pointer;transition:transform .12s, background .2s;
+  }
+  button.primary:hover{background:var(--ink-soft);}
+  button.primary:active{transform:scale(0.98);}
+  button.primary:disabled{background:var(--ink);opacity:0.35;cursor:not-allowed;}
+
+  .loc-status{
+    font-size:12.5px;color:var(--slate);text-align:center;margin:-4px 0 14px;
+  }
+  .msg{
+    margin-top:14px;padding:13px 14px;border-radius:12px;font-size:14px;
+    font-weight:600;text-align:center;display:none;
+  }
+  .msg.show{display:block;}
+  .msg.ok{background:rgba(63,122,92,0.10);color:var(--ok);}
+  .msg.late{background:rgba(192,138,46,0.12);color:var(--late);}
+  .msg.err{background:rgba(181,71,58,0.10);color:var(--closed);}
+
+  /* Admin */
+  .admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+  .admin-head input[type=date]{width:auto;margin:0;padding:10px 12px;}
+  .count-pill{
+    background:var(--ink);color:#fff;font-size:13px;font-weight:700;
+    padding:6px 14px;border-radius:20px;white-space:nowrap;
+  }
+  #tableWrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  td a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);white-space:nowrap;}
+  th{
+    text-align:right;color:var(--slate);font-size:12.5px;font-weight:700;
+    padding:8px 6px;border-bottom:1.5px solid #ECE7DA;text-transform:uppercase;letter-spacing:.5px;
+  }
+  td{padding:11px 6px;border-bottom:1px solid #F0EDE4;}
+  tr:last-child td{border-bottom:none;}
+  .tag{
+    font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;
+  }
+  .tag.ok{background:rgba(63,122,92,0.12);color:var(--ok);}
+  .tag.late{background:rgba(192,138,46,0.14);color:var(--late);}
+  .empty{text-align:center;color:var(--slate);padding:30px 10px;font-size:14px;}
+
+  .link-box{
+    background:var(--ink);color:#fff;border-radius:14px;padding:16px 18px;
+    font-size:13px;line-height:1.9;margin-top:6px;
+  }
+  .link-box b{color:var(--gold-soft);}
+  footer{text-align:center;color:var(--slate);font-size:12px;margin-top:8px;}
+
+  #adminGate{text-align:center;}
+  .gate-icon{font-size:34px;margin-bottom:6px;}
+  .gate-title{font-family:'Cairo',sans-serif;font-weight:800;font-size:18px;margin-bottom:4px;}
+  .gate-sub{color:var(--slate);font-size:13.5px;margin-bottom:18px;}
+  #adminGate input{text-align:center;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="setupScreen" class="card" style="display:none;">
+    <div class="gate-icon">⚙️</div>
+    <div class="gate-title">تهيئة التخزين لأول مرة</div>
+    <div class="gate-sub">اضغط الزر عشان ننشئ قاعدة بيانات مجانية تحفظ فيها بيانات الحضور. هذا يصير مرة وحدة بس.</div>
+    <button type="button" class="primary" onclick="runSetup()">إنشاء قاعدة البيانات</button>
+    <div class="msg" id="setupMsg"></div>
+    <div id="setupResult" style="display:none;">
+      <div class="loc-status" style="margin-top:16px;">انسخ الرمز أدناه وأرسله بالمحادثة عشان يثبته بالملف:</div>
+      <input type="text" id="setupBucketId" readonly style="text-align:center;font-weight:700;">
+      <button type="button" class="primary" onclick="copyBucketId()" style="background:var(--ok);">نسخ الرمز</button>
+    </div>
+  </div>
+
+  <div id="mainApp">
+    <div class="eyebrow">نظام الحضور الرقمي</div>
+    <h1>بصمة الحضور اليومية</h1>
+    <div class="sub">التسجيل متاح من ٨:٠٠ إلى ٩:٠٠ صباحاً بتوقيت بغداد، ويتطلب مشاركة الموقع</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" id="tabCheckin" onclick="switchTab('checkin')">تسجيل حضور</div>
+    <div class="tab" id="tabAdmin" onclick="switchTab('admin')">سجل الحضور</div>
+  </div>
+
+  <!-- CHECK-IN VIEW -->
+  <div id="viewCheckin">
+    <div class="card">
+      <div class="status-bar" id="statusBar">
+        <span id="clockStatus">...</span>
+      </div>
+      <div class="window-note">نافذة التسجيل: ٨:٠٠ ص — ٩:٠٠ ص بتوقيت بغداد (GMT+3)</div>
+
+      <div class="test-toggle" id="testToggle" onclick="toggleTestMode()">🧪 تجربة النظام (تجاوز وقت التسجيل مؤقتاً)</div>
+
+      <form id="checkinForm">
+        <label for="empName">اسم الموظف</label>
+        <input type="text" id="empName" placeholder="مثال: أحمد كريم" required>
+        <label for="empId">الرقم الوظيفي (اختياري)</label>
+        <input type="text" id="empId" placeholder="مثال: 1042">
+        <div class="loc-status" id="locStatus">📍 سيتم طلب إذن الموقع عند التسجيل للتحقق من مكان الحضور</div>
+        <button type="submit" class="primary" id="submitBtn">تسجيل الحضور الآن</button>
+      </form>
+      <div class="msg" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN / REPORT VIEW -->
+  <div id="viewAdmin" style="display:none;">
+
+    <div class="card" id="adminGate">
+      <div class="gate-icon">🔒</div>
+      <div class="gate-title">قائمة الحضور خاصة</div>
+      <div class="gate-sub">أدخل كلمة المرور لعرض سجل حضور الموظفين</div>
+      <input type="password" id="adminPass" placeholder="كلمة المرور" autocomplete="off">
+      <button type="button" class="primary" onclick="tryUnlock()">دخول</button>
+      <div class="msg" id="gateMsg"></div>
+    </div>
+
+    <div class="card" id="adminContent" style="display:none;">
+      <div class="admin-head">
+        <input type="date" id="reportDate">
+        <div class="count-pill" id="countPill">0 مسجّل</div>
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+    <div class="link-box" id="adminLinkBox" style="display:none;">
+      شارك رابط هذه الصفحة مع الموظفين للتسجيل من أي مكان.
+      كل تسجيل يحفظ موقع الموظف (GPS) والوقت بتوقيت بغداد، ويظهر لك هنا تلقائياً <b>كل من سجّل حضوره</b> بغض النظر عن الجهاز الذي استخدمه.
+    </div>
+  </div>
+
+  <footer>بيانات الحضور مشتركة بين كل من يفتح هذا الرابط</footer>
+  </div>
+</div>
+
+<script>
+const WINDOW_START_MIN = 8*60;      // 08:00 بتوقيت بغداد
+const WINDOW_END_MIN   = 9*60;      // 09:00 بتوقيت بغداد
+const LATE_AFTER_MIN   = 8*60+15;   // بعد 8:15 يعتبر "متأخر"
+const BAGHDAD_TZ = 'Asia/Baghdad';
+const BUCKET_ID = ''; // إذا فاضي، الصفحة تعرض شاشة "تهيئة" لإنشائه أول مرة
+let TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
+
+// ---------- طبقة التخزين الخارجية (KVdb.io) ----------
+// تحل محل window.storage عشان تشتغل النظام على أي استضافة خارجية (GitHub Pages وغيرها)
+async function kvdbCreateBucket(){
+  const res = await fetch('https://kvdb.io/', { method:'POST', body:'default_ttl=31536000' });
+  if(!res.ok) throw new Error('create bucket failed');
+  return (await res.text()).trim();
+}
+async function kvdbGet(key){
+  const res = await fetch(`https://kvdb.io/${BUCKET_ID}/${encodeURIComponent(key)}`);
+  if(res.status===404) return null;
+  if(!res.ok) throw new Error('kvdb get failed');
+  return await res.text();
+}
+async function kvdbSet(key, value){
+  const res = await fetch(`https://kvdb.io/${BUCKET_ID}/${encodeURIComponent(key)}`, { method:'POST', body:value });
+  if(!res.ok) throw new Error('kvdb set failed');
+  return true;
+}
+async function kvdbListWithValues(prefix){
+  const res = await fetch(`https://kvdb.io/${BUCKET_ID}/?prefix=${encodeURIComponent(prefix)}&values=true&format=json`);
+  if(!res.ok) return [];
+  return await res.json(); // [[key, value], ...]
+}
+
+// ---------- شاشة التهيئة الأولى ----------
+if(!BUCKET_ID){
+  document.getElementById('setupScreen').style.display='block';
+  document.getElementById('mainApp').style.display='none';
+} else {
+  document.getElementById('setupScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+}
+
+async function runSetup(){
+  const msg = document.getElementById('setupMsg');
+  msg.className='msg'; msg.classList.remove('show');
+  try{
+    const id = await kvdbCreateBucket();
+    document.getElementById('setupBucketId').value = id;
+    document.getElementById('setupResult').style.display='block';
+  }catch(err){
+    msg.textContent = 'تعذّر الإنشاء، تأكد من اتصال الإنترنت وحاول مرة أخرى.';
+    msg.className = 'msg show err';
+  }
+}
+function copyBucketId(){
+  const input = document.getElementById('setupBucketId');
+  input.select();
+  document.execCommand('copy');
+  const msg = document.getElementById('setupMsg');
+  msg.textContent = 'تم النسخ! أرسله بالمحادثة الآن.';
+  msg.className = 'msg show ok';
+}
+
+function toggleTestMode(){
+  TEST_MODE = !TEST_MODE;
+  document.getElementById('testToggle').classList.toggle('active', TEST_MODE);
+  document.getElementById('testToggle').textContent = TEST_MODE
+    ? '🧪 وضع الاختبار مفعّل — اضغط لإيقافه'
+    : '🧪 تجربة النظام (تجاوز وقت التسجيل مؤقتاً)';
+  updateClock();
+}
+
+function pad(n){return n.toString().padStart(2,'0');}
+
+// يحسب الوقت الحالي بتوقيت بغداد بغض النظر عن جهاز/منطقة المستخدم
+function nowBaghdad(){
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BAGHDAD_TZ, year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
+  }).formatToParts(new Date());
+  const get = t => parts.find(p=>p.type===t).value;
+  return {
+    year:get('year'), month:get('month'), day:get('day'),
+    hour: parseInt(get('hour')===  '24' ? '00' : get('hour'), 10),
+    minute: parseInt(get('minute'),10), second: parseInt(get('second'),10)
+  };
+}
+function dateKeyBaghdad(bd){ return bd.year+'-'+bd.month+'-'+bd.day; }
+function slug(s){
+  return s.trim().toLowerCase().replace(/\s+/g,'_').replace(/[^\w\u0600-\u06FF_]/g,'');
+}
+
+// ---------- Status bar ----------
+function updateClock(){
+  const bd = nowBaghdad();
+  const mins = bd.hour*60 + bd.minute;
+
+  const statusBar = document.getElementById('statusBar');
+  const statusEl = document.getElementById('clockStatus');
+  const submitBtn = document.getElementById('submitBtn');
+  let colorClass, label;
+
+  if(TEST_MODE){
+    colorClass='st-open'; label='🧪 وضع الاختبار مفعّل — التسجيل مفتوح بغض النظر عن الوقت';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'تسجيل الحضور الآن';
+  } else if(mins < WINDOW_START_MIN){
+    colorClass='st-closed'; label='لم تبدأ النافذة بعد';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'التسجيل يبدأ الساعة ٨:٠٠ صباحاً';
+  } else if(mins >= WINDOW_END_MIN){
+    colorClass='st-closed'; label='انتهت نافذة التسجيل';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'انتهت نافذة التسجيل لليوم';
+  } else if(mins <= LATE_AFTER_MIN){
+    colorClass='st-open'; label='التسجيل مفتوح';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'تسجيل الحضور الآن';
+  } else {
+    colorClass='st-late'; label='ضمن الوقت (متأخر)';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'تسجيل الحضور الآن';
+  }
+  statusBar.className = 'status-bar '+colorClass;
+  statusEl.textContent = label;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ---------- Location ----------
+function getLocation(){
+  const locStatus = document.getElementById('locStatus');
+  return new Promise((resolve, reject)=>{
+    if(!navigator.geolocation){
+      locStatus.textContent = '⚠️ المتصفح لا يدعم تحديد الموقع';
+      reject(new Error('no geolocation'));
+      return;
+    }
+    locStatus.textContent = '📍 جارِ تحديد موقعك...';
+    navigator.geolocation.getCurrentPosition(
+      (pos)=>{
+        locStatus.textContent = '✅ تم تحديد الموقع بدقة '+Math.round(pos.coords.accuracy)+' م';
+        resolve({lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy});
+      },
+      (err)=>{
+        locStatus.textContent = '⚠️ لم يتم السماح بالوصول للموقع، لا يمكن إتمام التسجيل بدونه';
+        reject(err);
+      },
+      { enableHighAccuracy:true, timeout:10000, maximumAge:0 }
+    );
+  });
+}
+
+// ---------- Tabs ----------
+function switchTab(tab){
+  document.getElementById('tabCheckin').classList.toggle('active', tab==='checkin');
+  document.getElementById('tabAdmin').classList.toggle('active', tab==='admin');
+  document.getElementById('viewCheckin').style.display = tab==='checkin' ? 'block':'none';
+  document.getElementById('viewAdmin').style.display = tab==='admin' ? 'block':'none';
+  if(tab==='admin'){
+    if(adminUnlocked){
+      document.getElementById('adminGate').style.display='none';
+      document.getElementById('adminContent').style.display='block';
+      document.getElementById('adminLinkBox').style.display='block';
+      loadReport();
+    } else {
+      document.getElementById('adminGate').style.display='block';
+      document.getElementById('adminContent').style.display='none';
+      document.getElementById('adminLinkBox').style.display='none';
+    }
+  }
+}
+
+// ---------- Admin password gate ----------
+const ADMIN_PASSWORD = '2580'; // غيّرها لأي رمز تريده
+let adminUnlocked = false;
+
+function tryUnlock(){
+  const input = document.getElementById('adminPass');
+  const msg = document.getElementById('gateMsg');
+  if(input.value === ADMIN_PASSWORD){
+    adminUnlocked = true;
+    document.getElementById('adminGate').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    document.getElementById('adminLinkBox').style.display='block';
+    input.value='';
+    loadReport();
+  } else {
+    msg.textContent = 'كلمة المرور غير صحيحة';
+    msg.className = 'msg show err';
+  }
+}
+document.getElementById('adminPass').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); }
+});
+
+// ---------- Check-in submit ----------
+document.getElementById('checkinForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const feedback = document.getElementById('feedback');
+  feedback.className='msg'; feedback.classList.remove('show');
+
+  const name = document.getElementById('empName').value.trim();
+  const id = document.getElementById('empId').value.trim();
+  if(!name){ return; }
+
+  const bd = nowBaghdad();
+  const mins = bd.hour*60 + bd.minute;
+  if(!TEST_MODE && (mins < WINDOW_START_MIN || mins >= WINDOW_END_MIN)){
+    feedback.textContent = 'عذراً، نافذة التسجيل من ٨:٠٠ إلى ٩:٠٠ صباحاً بتوقيت بغداد فقط.';
+    feedback.className='msg show err';
+    return;
+  }
+
+  // الموقع الجغرافي مطلوب لإتمام التسجيل
+  let loc = {lat:null, lng:null, accuracy:0};
+  try{
+    loc = await getLocation();
+  }catch(err){
+    if(!TEST_MODE){
+      feedback.textContent = 'يجب السماح بالوصول لموقعك لإتمام تسجيل الحضور.';
+      feedback.className = 'msg show err';
+      return;
+    }
+    // بوضع الاختبار: نكمل بدون موقع لتجربة بقية النظام
+  }
+
+  const dateStr = dateKeyBaghdad(bd);
+  const empKey = slug(name) + (id ? '_'+slug(id) : '');
+  const storeKey = 'attendance:'+dateStr+':'+empKey;
+
+  try{
+    // امنع تسجيل الدخول مرتين لنفس اليوم
+    let existing = null;
+    try{ existing = await kvdbGet(storeKey); }catch(err){ existing = null; }
+    if(existing){
+      const rec = JSON.parse(existing);
+      feedback.textContent = 'تم تسجيل حضورك مسبقاً اليوم الساعة '+rec.time+'.';
+      feedback.className='msg show late';
+      return;
+    }
+
+    const isLate = mins > LATE_AFTER_MIN;
+    const record = {
+      name, id: id||null,
+      time: pad(bd.hour)+':'+pad(bd.minute)+':'+pad(bd.second),
+      status: isLate ? 'late':'ok',
+      lat: loc.lat, lng: loc.lng, accuracy: Math.round(loc.accuracy)
+    };
+    await kvdbSet(storeKey, JSON.stringify(record));
+
+    feedback.textContent = isLate
+      ? 'تم تسجيل حضورك (متأخر) الساعة '+record.time+' بتوقيت بغداد.'
+      : 'تم تسجيل حضورك بنجاح الساعة '+record.time+' بتوقيت بغداد.';
+    feedback.className = 'msg show '+(isLate?'late':'ok');
+    document.getElementById('checkinForm').reset();
+    document.getElementById('locStatus').textContent = '📍 سيتم طلب إذن الموقع عند التسجيل للتحقق من مكان الحضور';
+  }catch(err){
+    feedback.textContent = 'تعذّر حفظ التسجيل، يرجى المحاولة مرة أخرى.';
+    feedback.className = 'msg show err';
+  }
+});
+
+// ---------- Admin report ----------
+const reportDate = document.getElementById('reportDate');
+reportDate.value = dateKeyBaghdad(nowBaghdad());
+reportDate.addEventListener('change', loadReport);
+
+async function loadReport(){
+  const wrap = document.getElementById('tableWrap');
+  const pill = document.getElementById('countPill');
+  wrap.innerHTML = '<div class="empty">جارِ التحميل...</div>';
+
+  const dateStr = reportDate.value || dateKeyBaghdad(nowBaghdad());
+  let pairs = [];
+  try{
+    pairs = await kvdbListWithValues('attendance:'+dateStr+':');
+  }catch(err){ pairs = []; }
+
+  if(!pairs || pairs.length===0){
+    pill.textContent = '0 مسجّل';
+    wrap.innerHTML = '<div class="empty">لا يوجد تسجيل حضور لهذا اليوم بعد.</div>';
+    return;
+  }
+
+  const records = [];
+  for(const [k, v] of pairs){
+    try{ records.push(JSON.parse(v)); }catch(err){}
+  }
+  records.sort((a,b)=> a.time.localeCompare(b.time));
+  pill.textContent = records.length+' مسجّل';
+
+  let html = '<table><thead><tr><th>الموظف</th><th>الرقم</th><th>الوقت (بغداد)</th><th>الحالة</th><th>الموقع</th></tr></thead><tbody>';
+  for(const r of records){
+    const mapLink = (r.lat!=null && r.lng!=null)
+      ? `<a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">عرض الخريطة</a>`
+      : '—';
+    html += `<tr><td>${r.name}</td><td>${r.id||'—'}</td><td>${r.time}</td>`+
+            `<td><span class="tag ${r.status==='late'?'late':'ok'}">${r.status==='late'?'متأخر':'حاضر'}</span></td>`+
+            `<td>${mapLink}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+</script>
+</body>
+</html>
